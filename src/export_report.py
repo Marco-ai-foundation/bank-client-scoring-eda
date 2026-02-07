@@ -57,11 +57,16 @@ def auto_adjust_columns(ws):
     """Ajuste automatiquement la largeur des colonnes."""
     for column_cells in ws.columns:
         max_length = 0
-        column_letter = column_cells[0].column_letter
+        column_letter = None
         for cell in column_cells:
-            if cell.value:
-                max_length = max(max_length, len(str(cell.value)))
-        ws.column_dimensions[column_letter].width = min(max_length + 4, 30)
+            # Ignorer les cellules fusionnées
+            if hasattr(cell, 'column_letter'):
+                if column_letter is None:
+                    column_letter = cell.column_letter
+                if cell.value:
+                    max_length = max(max_length, len(str(cell.value)))
+        if column_letter:
+            ws.column_dimensions[column_letter].width = min(max_length + 4, 30)
 
 
 # === CHARGEMENT ===
